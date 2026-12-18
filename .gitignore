@@ -1,0 +1,25 @@
+# Kişisel veriler: halkalar, görevler, gün sonu defteri ve yedekler — ASLA repoya gitmez
+veri/
+*.tmp
+
+# Yerelde kalacak dosyalar
+CALISMA-NOTLARI.md
+.claude/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editör ve işletim sistemi
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Günlükler ve gizli dosyalar
+*.log
+.env
+.env.*

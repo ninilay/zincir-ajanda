@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Zincir · Ajanda</title>
+<link rel="icon" href="simge.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --coral: #ff7a59; --amber: #ffb547; --sage: #7fd1ae; --lilac: #b69cff; --sky: #7cc4ff; --rose: #ff8fb1; --ice: #9be7ff;
+    --radius: 24px;
+    --font-head: "Fraunces", Georgia, serif;
+    --font-body: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  }
+  [data-theme="dark"] {
+    --bg: #13101c; --bg2: #1d1929; --card: rgba(255,255,255,.045); --card-brd: rgba(255,255,255,.08);
+    --text: #f3ecff; --muted: #9a92ad; --dim: rgba(255,255,255,.10); --input: rgba(255,255,255,.055);
+    --glow-a: rgba(255,122,89,.22); --glow-b: rgba(182,156,255,.20); --ink: #1a1220;
+  }
+  [data-theme="light"] {
+    --bg: #f7f1e8; --bg2: #fffaf3; --card: rgba(255,255,255,.72); --card-brd: rgba(60,40,20,.08);
+    --text: #2a2233; --muted: #7d7287; --dim: rgba(40,30,50,.11); --input: rgba(40,30,50,.05);
+    --glow-a: rgba(255,122,89,.20); --glow-b: rgba(127,209,174,.22); --ink: #1a1220;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-body); background: var(--bg); color: var(--text); transition: background .4s, color .4s; overflow-x: hidden; min-height: 100vh; }
+  body::before, body::after { content: ""; position: fixed; z-index: -1; border-radius: 50%; filter: blur(90px); pointer-events: none; }
+  body::before { width: 520px; height: 520px; top: -160px; left: -120px; background: var(--glow-a); }
+  body::after { width: 620px; height: 620px; bottom: -220px; right: -160px; background: var(--glow-b); }
+  button { font-family: inherit; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 28px 28px 70px; }
+
+  /* ===== Header ===== */
+  header { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: start; margin-bottom: 22px; }
+  @media (max-width: 900px) { header { grid-template-columns: 1fr; } }
+  .hello small { color: var(--muted); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+  .hello h1 { font-family: var(--font-head); font-weight: 700; font-size: clamp(28px, 3.6vw, 42px); line-height: 1.12; margin-top: 6px; }
+  .hello h1 em { font-style: italic; font-weight: 500; background: linear-gradient(90deg, var(--coral), var(--amber)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .quote { margin-top: 10px; max-width: 600px; color: var(--muted); font-size: 15px; line-height: 1.55; cursor: pointer; }
+  .quote b { color: var(--text); font-weight: 600; }
+  .right-head { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+  .head-actions { display: flex; gap: 8px; align-items: center; }
+  .save-info { font-size: 12px; color: var(--muted); margin-right: 6px; }
+  .save-info.err { color: var(--coral); font-weight: 700; }
+  .icon-btn { width: 42px; height: 42px; border-radius: 14px; border: 1px solid var(--card-brd); background: var(--card); color: var(--text); font-size: 18px; cursor: pointer; backdrop-filter: blur(12px); transition: transform .2s; }
+  .icon-btn:hover { transform: translateY(-2px) rotate(-6deg); }
+
+  /* Seviye rozeti */
+  .level { display: flex; align-items: center; gap: 14px; padding: 12px 18px 12px 12px; border-radius: 20px; background: var(--card); border: 1px solid var(--card-brd); backdrop-filter: blur(14px); min-width: 300px; }
+  .badge { width: 54px; height: 54px; position: relative; flex-shrink: 0; display: grid; place-items: center; }
+  .badge svg { position: absolute; inset: 0; }
+  .badge b { position: relative; font-family: var(--font-head); font-size: 22px; color: var(--ink); }
+  .level .lv-title { font-family: var(--font-head); font-size: 16.5px; font-weight: 700; }
+  .level .lv-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .xpbar { height: 7px; border-radius: 9px; background: var(--dim); margin-top: 7px; overflow: hidden; width: 210px; }
+  .xpbar i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, var(--coral), var(--amber)); transition: width .8s cubic-bezier(.3,1.2,.5,1); }
+
+  /* ===== Dün uyarısı ===== */
+  .banner { display: none; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 18px; border-radius: 20px; margin-bottom: 22px;
+    background: linear-gradient(100deg, color-mix(in srgb, var(--lilac) 18%, transparent), color-mix(in srgb, var(--amber) 12%, transparent));
+    border: 1px solid color-mix(in srgb, var(--lilac) 35%, transparent); animation: slideDown .5s ease; }
+  .banner.show { display: flex; }
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+  .banner .bt { font-size: 14px; line-height: 1.45; flex: 1; min-width: 240px; }
+  .banner .bt b { font-family: var(--font-head); font-size: 16px; display: block; }
+  .banner .bbtns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .banner .bbtn { border: 1.5px solid var(--hc); color: var(--text); background: color-mix(in srgb, var(--hc) 14%, transparent); padding: 8px 14px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 13px; transition: transform .15s; }
+  .banner .bbtn:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--hc) 28%, transparent); }
+  .banner .bx { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; }
+
+  /* ===== Grid ===== */
+  .grid { display: grid; grid-template-columns: 330px 1fr; gap: 22px; }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  .col { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+  .card { background: var(--card); border: 1px solid var(--card-brd); border-radius: var(--radius); padding: 22px; backdrop-filter: blur(16px); }
+  .card h2 { font-family: var(--font-head); font-size: 21px; font-weight: 700; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .card h2 .tag { font-family: var(--font-body); font-size: 12px; color: var(--muted); font-weight: 500; margin-left: auto; }
+  .lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; letter-spacing: .07em; text-transform: uppercase; margin-bottom: 10px; }
+
+  /* Halka */
+  .ring-card { display: flex; align-items: center; gap: 18px; }
+  .ring { position: relative; width: 108px; height: 108px; flex-shrink: 0; }
+  .ring svg { transform: rotate(-90deg); }
+  .ring .val { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-head); font-size: 27px; font-weight: 700; }
+  .ring-info h3 { font-family: var(--font-head); font-size: 18px; margin-bottom: 4px; }
+  .ring-info p { color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+
+  /* Zincir uzunluğu */
+  .length-card { position: relative; overflow: hidden; }
+  .length-card .big { font-family: var(--font-head); font-size: 40px; font-weight: 700; line-height: 1; }
+  .length-card .big small { font-size: 18px; color: var(--muted); font-weight: 500; }
+  .length-card .cmp { margin-top: 8px; font-size: 14px; }
+  .length-card .ruler { margin-top: 14px; height: 10px; border-radius: 10px; background: var(--dim); position: relative; overflow: hidden; }
+  .length-card .ruler i { position: absolute; inset: 0 auto 0 0; border-radius: 10px; background: repeating-linear-gradient(90deg, var(--amber) 0 10px, var(--coral) 10px 20px); transition: width .8s; }
+  .length-card .next { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .stat { background: var(--input); border-radius: 15px; padding: 12px 14px; }
+  .stat .n { font-family: var(--font-head); font-size: 23px; font-weight: 700; }
+  .stat .l { color: var(--muted); font-size: 11.5px; margin-top: 1px; }
+
+  /* Takvim */
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .cal-head span { font-family: var(--font-head); font-size: 18px; font-weight: 700; text-transform: capitalize; }
+  .cal-head button { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; width: 32px; height: 32px; border-radius: 10px; }
+  .cal-head button:hover { background: var(--input); color: var(--text); }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .cal .dow { font-size: 11px; color: var(--muted); padding-bottom: 6px; font-weight: 700; }
+  .day { aspect-ratio: 1; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13.5px; cursor: pointer; position: relative; border: 1px solid transparent; transition: background .15s; }
+  .day:hover { background: var(--input); }
+  .day.other { opacity: .3; }
+  .day.today { border-color: var(--coral); font-weight: 800; }
+  .day.sel { background: linear-gradient(135deg, var(--coral), var(--amber)); color: var(--ink); font-weight: 800; }
+  .day.perfect:not(.sel)::after { content: ""; position: absolute; inset: 3px; border-radius: 10px; border: 2px solid var(--sage); opacity: .7; }
+  .day .dots { display: flex; gap: 2px; height: 5px; margin-top: 2px; }
+  .day .dots i { width: 4px; height: 4px; border-radius: 50%; background: var(--lilac); }
+  .day .dots i.j { background: var(--amber); }
+  .day.sel .dots i { background: var(--ink); }
+  .legend { display: flex; gap: 12px; margin-top: 12px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .legend i { width: 9px; height: 9px; border-radius: 4px; display: inline-block; }
+
+  /* Isı haritası */
+  .heat { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); gap: 3px; }
+  .hm { aspect-ratio: 1; border-radius: 4px; background: var(--dim); cursor: pointer; transition: transform .15s; }
+  .hm:hover { transform: scale(1.35); }
+  .hm.fut { visibility: hidden; }
+  .hm.t { outline: 2px solid var(--coral); outline-offset: 1px; }
+  .heat-legend { display: flex; align-items: center; gap: 4px; justify-content: flex-end; margin-top: 10px; font-size: 11px; color: var(--muted); }
+  .heat-legend .hm { width: 11px; cursor: default; }
+  .heat-legend .hm:hover { transform: none; }
+
+  /* ===== Zincirler ===== */
+  .sel-pill { font-family: var(--font-body); font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: var(--input); color: var(--text); }
+  .sel-pill.past { background: color-mix(in srgb, var(--lilac) 22%, transparent); color: var(--text); }
+  .back-today { font-size: 12px; font-weight: 700; border: none; background: none; color: var(--coral); cursor: pointer; }
+  .hint { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .chains { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 16px; margin-top: 18px; }
+  .habit { background: var(--input); border-radius: 20px; padding: 16px; position: relative; border: 1px solid transparent; transition: border-color .3s, transform .2s, box-shadow .3s; }
+  .habit:hover { transform: translateY(-2px); }
+  .habit.done-sel { border-color: color-mix(in srgb, var(--hc) 45%, transparent); box-shadow: 0 10px 30px -18px var(--hc); }
+  .habit .top { display: flex; align-items: center; gap: 12px; }
+  .habit .emoji { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 21px; background: color-mix(in srgb, var(--hc) 20%, transparent); flex-shrink: 0; }
+  .habit .name { font-weight: 700; font-size: 15.5px; }
+  .habit .sub { font-size: 12px; color: var(--muted); margin-top: 2px; display: flex; gap: 10px; }
+  .habit .streak { margin-left: auto; text-align: right; }
+  .habit .streak b { font-family: var(--font-head); font-size: 30px; color: var(--hc); line-height: 1; }
+  .habit .streak small { display: block; font-size: 11px; color: var(--muted); }
+  .habit .tools { position: absolute; top: 8px; right: 10px; display: flex; gap: 2px; opacity: 0; transition: opacity .2s; }
+  .habit:hover .tools { opacity: 1; }
+  .habit .tools button { background: var(--bg2); border: 1px solid var(--card-brd); color: var(--muted); cursor: pointer; font-size: 12px; width: 26px; height: 26px; border-radius: 8px; }
+  .habit .tools button:hover { color: var(--text); }
+  .chain-svg { width: 100%; height: 54px; margin: 12px 0 6px; display: block; overflow: visible; }
+  .chain-svg .hit { cursor: pointer; }
+  .chain-svg .hit:hover + g .ghost { stroke: var(--hc); opacity: .9; }
+  .chain-svg .ghost { transition: stroke .2s, opacity .2s; }
+  .chain-svg .pulse { animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
+  .chain-svg .forged { transform-box: fill-box; transform-origin: center; animation: forge .7s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes forge { 0% { transform: translateY(-26px) scale(1.5) rotate(-20deg); opacity: 0; filter: brightness(3); } 60% { filter: brightness(2); } 100% { transform: none; opacity: 1; filter: none; } }
+  .chain-svg .selmark { fill: var(--hc); opacity: .9; }
+  /* Haftalık günler */
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 4px 0 12px; }
+  .wd { border: 1.5px solid var(--dim); background: none; border-radius: 12px; padding: 6px 0 5px; cursor: pointer; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 1px; transition: all .15s; }
+  .wd span { font-size: 10.5px; font-weight: 700; letter-spacing: .03em; }
+  .wd b { font-size: 14px; color: var(--text); font-weight: 700; }
+  .wd:hover { border-color: var(--hc); transform: translateY(-1px); }
+  .wd.on { background: var(--hc); border-color: var(--hc); }
+  .wd.on span, .wd.on b { color: var(--ink); }
+  .wd.ice { border-color: var(--ice); background: color-mix(in srgb, var(--ice) 18%, transparent); }
+  .wd.sel { box-shadow: 0 0 0 2px var(--bg2), 0 0 0 4px var(--text); }
+  .wd.td:not(.on) b::after { content: "•"; color: var(--hc); margin-left: 1px; }
+  .habit .bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .habit .bottom .msg { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+  .check-btn { border: none; cursor: pointer; padding: 10px 16px; border-radius: 13px; font: 700 13px var(--font-body); background: var(--hc); color: var(--ink); transition: transform .15s; white-space: nowrap; }
+  .check-btn:hover { transform: scale(1.04); }
+  .check-btn.on { background: transparent; color: var(--hc); border: 1.5px solid var(--hc); }
+  .check-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+  .add-habit { border: 1.5px dashed var(--dim); background: none; color: var(--muted); font: 700 15px var(--font-body); min-height: 200px; border-radius: 20px; cursor: pointer; transition: all .2s; }
+  .add-habit:hover { color: var(--text); border-color: var(--coral); }
+
+  /* ===== Görevler ===== */
+  .row-form { display: flex; gap: 8px; margin: 14px 0 6px; flex-wrap: wrap; }
+  input, select, textarea { background: var(--input); border: 1px solid var(--card-brd); color: var(--text); border-radius: 12px; padding: 11px 14px; font: 14px var(--font-body); outline: none; transition: border-color .2s; }
+  input:focus, select:focus { border-color: var(--coral); }
+  select option { background: var(--bg2); color: var(--text); }
+  .row-form input[type=text] { flex: 1; min-width: 180px; }
+  .btn { border: none; cursor: pointer; border-radius: 12px; padding: 11px 18px; font: 700 14px var(--font-body); background: linear-gradient(135deg, var(--coral), var(--amber)); color: var(--ink); transition: transform .15s; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.ghost { background: var(--input); color: var(--text); }
+  .btn.danger { background: none; color: var(--coral); margin-right: auto; padding-left: 0; }
+  .tasks { list-style: none; margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .task { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--input); border-left: 4px solid var(--pc); animation: slideIn .3s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+  .task .cb { width: 22px; height: 22px; border-radius: 8px; border: 2px solid var(--pc); cursor: pointer; flex-shrink: 0; display: grid; place-items: center; font-size: 13px; color: var(--ink); transition: background .2s; }
+  .task.done .cb { background: var(--pc); }
+  .task .t { flex: 1; font-size: 14.5px; }
+  .task.done .t { text-decoration: line-through; color: var(--muted); }
+  .task .time { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .task .x, .task .mv { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 13px; opacity: .6; white-space: nowrap; }
+  .task .mv { font-weight: 700; font-size: 12px; color: var(--sky); }
+  .task .x:hover, .task .mv:hover { opacity: 1; }
+  .empty { text-align: center; color: var(--muted); padding: 24px 10px; font-size: 14px; }
+  .empty span { font-size: 32px; display: block; margin-bottom: 8px; }
+  .focus { display: flex; gap: 10px; align-items: center; margin-top: 14px; padding: 12px 14px; border-radius: 14px; border: 1px dashed var(--dim); }
+  .focus label { font-size: 11.5px; color: var(--amber); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+  .focus input { flex: 1; background: none; border: none; padding: 4px; font-family: var(--font-head); font-size: 16px; }
+  .yesterday-note { display: none; margin-top: 12px; padding: 12px 14px; border-radius: 14px; font-size: 14px; line-height: 1.5; background: color-mix(in srgb, var(--sage) 12%, transparent); border: 1px solid color-mix(in srgb, var(--sage) 30%, transparent); }
+  .yesterday-note.show { display: block; }
+  .yesterday-note b { color: var(--sage); font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; display: block; margin-bottom: 2px; }
+
+  /* ===== Gün sonu defteri ===== */
+  .journal { position: relative; overflow: hidden; transition: box-shadow .4s, border-color .4s; }
+  .journal::before { content: ""; position: absolute; top: -80px; right: -60px; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle, rgba(182,156,255,.22), transparent 70%); pointer-events: none; }
+  .journal.evening { border-color: color-mix(in srgb, var(--lilac) 50%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--lilac) 12%, transparent); }
+  .j-sub { color: var(--muted); font-size: 13.5px; margin-top: 6px; }
+  .j-block { margin-top: 18px; }
+  .auto { display: flex; flex-wrap: wrap; gap: 8px; }
+  .auto:not(:empty) { margin-bottom: 4px; }
+  .chip { font-size: 12.5px; padding: 6px 12px; border-radius: 999px; background: color-mix(in srgb, var(--cc) 16%, transparent); color: var(--text); border: 1px solid color-mix(in srgb, var(--cc) 35%, transparent); }
+  .j-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 700px) { .j-grid { grid-template-columns: 1fr; } }
+  textarea { width: 100%; resize: vertical; padding: 12px 14px; font: 15px/1.5 var(--font-head); border-radius: 14px; }
+  textarea:focus { border-color: var(--lilac); }
+  .jitem .star { color: var(--lilac); font-size: 15px; }
+
+  /* ===== Modal / Toast ===== */
+  .modal-bg { position: fixed; inset: 0; background: rgba(10,8,16,.55); backdrop-filter: blur(6px); display: none; place-items: center; z-index: 50; }
+  .modal-bg.open { display: grid; }
+  .modal { background: var(--bg2); border: 1px solid var(--card-brd); border-radius: 24px; padding: 26px; width: min(440px, 92vw); animation: pop .25s ease; }
+  @keyframes pop { from { transform: scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+  .modal h3 { font-family: var(--font-head); font-size: 22px; margin-bottom: 16px; }
+  .modal input { width: 100%; margin-bottom: 14px; }
+  .picker { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .picker button { width: 40px; height: 40px; border-radius: 12px; border: 2px solid transparent; background: var(--input); cursor: pointer; font-size: 19px; }
+  .picker button.on { border-color: var(--text); }
+  .modal .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; align-items: center; }
+  .toast { position: fixed; left: 50%; bottom: 30px; transform: translate(-50%, 160px); z-index: 60; background: var(--bg2); border: 1px solid var(--card-brd); padding: 14px 22px; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,.35); font-weight: 600; transition: transform .45s cubic-bezier(.2,1.4,.4,1); max-width: 92vw; line-height: 1.4; text-align: center; }
+  .toast.show { transform: translate(-50%, 0); }
+  .levelup { position: fixed; inset: 0; z-index: 65; display: none; place-items: center; background: rgba(10,8,16,.6); backdrop-filter: blur(8px); }
+  .levelup.show { display: grid; animation: pop .35s ease; }
+  .levelup .box { text-align: center; padding: 34px 40px; border-radius: 28px; background: var(--bg2); border: 1px solid var(--card-brd); max-width: 90vw; }
+  .levelup .box .b2 { width: 110px; height: 110px; margin: 0 auto 14px; position: relative; display: grid; place-items: center; }
+  .levelup .box .b2 svg { position: absolute; inset: 0; animation: spin 6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .levelup .box .b2 b { position: relative; font-family: var(--font-head); font-size: 40px; color: var(--ink); }
+  .levelup h3 { font-family: var(--font-head); font-size: 28px; }
+  .levelup p { color: var(--muted); margin: 8px 0 18px; }
+  /* Hatırlatıcı */
+  .reminder { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding: 10px 14px; border-radius: 14px; background: var(--input); font-size: 13.5px; font-weight: 600; }
+  .reminder input[type=time] { padding: 6px 10px; font-size: 13px; }
+  .reminder input[type=time]:disabled { opacity: .4; }
+  .rem-info { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+  .switch { position: relative; width: 42px; height: 24px; flex-shrink: 0; cursor: pointer; }
+  .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .switch i { position: absolute; inset: 0; border-radius: 99px; background: var(--dim); transition: background .25s; }
+  .switch i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .25s cubic-bezier(.3,1.4,.5,1); }
+  .switch input:checked + i { background: linear-gradient(135deg, var(--lilac), var(--coral)); }
+  .switch input:checked + i::after { transform: translateX(18px); }
+  .switch input:disabled + i { opacity: .4; cursor: not-allowed; }
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 70; }
+
+  /* ===== Duygular (defter) ===== */
+  .emos { display: flex; flex-wrap: wrap; gap: 8px; }
+  .emo { display: flex; align-items: center; gap: 7px; padding: 8px 13px 8px 9px; border-radius: 999px; cursor: pointer; font: 700 13px var(--font-body);
+    border: 1.5px solid color-mix(in srgb, var(--ec) 40%, transparent); background: color-mix(in srgb, var(--ec) 8%, transparent); color: var(--text); transition: all .18s; }
+  .emo i { width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 32% 30%, #fff 0 8%, var(--ec) 45%, color-mix(in srgb, #000 30%, var(--ec))); box-shadow: 0 0 8px var(--ec); }
+  .emo:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--ec) 18%, transparent); }
+  .emo.on { background: var(--ec); color: var(--ink); border-color: var(--ec); box-shadow: 0 6px 22px -8px var(--ec); }
+  .emo.on i { background: radial-gradient(circle at 32% 30%, #fff 0 10%, rgba(255,255,255,.6) 40%, transparent 70%); box-shadow: none; }
+  .emo .core { font-size: 10px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; opacity: .75; }
+  .golden-btn { margin-top: 12px; border: 1.5px dashed color-mix(in srgb, #ffd23f 55%, transparent); background: none; color: var(--text); padding: 9px 14px; border-radius: 13px; cursor: pointer; font: 700 13px var(--font-body); transition: all .2s; }
+  .golden-btn:hover { background: color-mix(in srgb, #ffd23f 12%, transparent); }
+  .golden-btn.on { border-style: solid; border-color: #ffd23f; background: linear-gradient(135deg, rgba(255,210,63,.25), rgba(255,159,67,.18)); box-shadow: 0 0 22px -6px #ffd23f; }
+
+  /* ===== Anı Kavanozu ===== */
+  .jar-section { margin-top: 22px; display: grid; grid-template-columns: 380px 1fr; gap: 28px; align-items: start; position: relative; overflow: hidden; }
+  @media (max-width: 960px) { .jar-section { grid-template-columns: 1fr; } }
+  .jar-section::before { content: ""; position: absolute; left: 40px; bottom: -120px; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle, var(--jar-glow, rgba(255,210,63,.18)), transparent 70%); pointer-events: none; transition: background 1s; }
+  .jar-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
+  .jar-nav { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .jar-nav span { font-family: var(--font-head); font-size: 18px; font-weight: 700; text-transform: capitalize; min-width: 150px; text-align: center; }
+  .jar-nav button { background: var(--input); border: none; color: var(--text); width: 32px; height: 32px; border-radius: 10px; cursor: pointer; font-size: 16px; }
+  .lid { width: 196px; height: 26px; border-radius: 10px 10px 6px 6px; position: relative; z-index: 2;
+    background: linear-gradient(180deg, #c9a27a, #8a6545); box-shadow: inset 0 3px 0 rgba(255,255,255,.25), inset 0 -4px 0 rgba(0,0,0,.2); }
+  .lid::after { content: ""; position: absolute; left: 10px; right: 10px; top: 9px; height: 2px; background: rgba(0,0,0,.18); box-shadow: 0 5px 0 rgba(0,0,0,.14); }
+  .neck { width: 180px; height: 16px; margin-top: -2px; border: 2px solid rgba(255,255,255,.22); border-top: none; border-bottom: none; background: rgba(255,255,255,.03); }
+  .jar { position: relative; width: 300px; height: 330px; margin-top: -2px; border-radius: 46px 46px 60px 60px / 40px 40px 70px 70px;
+    border: 2px solid rgba(255,255,255,.22); background: linear-gradient(105deg, rgba(255,255,255,.10), rgba(255,255,255,.02) 35%, rgba(255,255,255,.01) 70%, rgba(255,255,255,.07));
+    box-shadow: inset 0 -20px 40px rgba(255,255,255,.03), 0 30px 60px -30px rgba(0,0,0,.6); overflow: hidden; }
+  [data-theme="light"] .jar, [data-theme="light"] .neck { border-color: rgba(60,40,80,.22); background-color: rgba(255,255,255,.35); }
+  .jar::after { content: ""; position: absolute; top: 24px; left: 22px; width: 18px; height: 180px; border-radius: 20px; background: linear-gradient(180deg, rgba(255,255,255,.35), transparent); pointer-events: none; z-index: 3; }
+  .jar-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 40px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+  .orb { position: absolute; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: none; padding: 0;
+    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.95) 0 6%, rgba(255,255,255,.35) 18%, transparent 42%), var(--orb);
+    box-shadow: 0 0 16px 1px color-mix(in srgb, var(--c1) 70%, transparent), inset -5px -7px 12px rgba(0,0,0,.25);
+    transition: transform .2s; animation: glow 3.2s ease-in-out infinite; animation-delay: var(--gd); }
+  .orb::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: conic-gradient(from 0deg, transparent, rgba(255,255,255,.28), transparent 40%); animation: swirl 5s linear infinite; mix-blend-mode: screen; }
+  .orb:hover, .orb.sel { transform: scale(1.22); z-index: 4; }
+  .orb.sel { outline: 2px solid #fff; outline-offset: 3px; }
+  .orb.sel::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--c1); animation: halo 1.8s ease-out infinite; pointer-events: none; }
+  @keyframes halo { from { transform: scale(.9); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
+  .orb.gold { width: 46px; height: 46px; box-shadow: 0 0 0 3px #ffd23f, 0 0 26px 4px #ffd23f, inset -5px -7px 12px rgba(0,0,0,.25); }
+  .orb.drop { animation: drop .9s cubic-bezier(.3,1.5,.5,1) both, glow 3.2s ease-in-out infinite .9s; animation-delay: var(--dd), calc(var(--dd) + .9s); }
+  @keyframes drop { from { transform: translateY(-380px) scale(.6); opacity: 0; } 70% { opacity: 1; } to { transform: none; opacity: 1; } }
+  @keyframes glow { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.25); } }
+  @keyframes swirl { to { transform: rotate(360deg); } }
+  .jar-info h2 { margin-bottom: 4px; }
+  .jar-info .j-sub { margin-bottom: 16px; }
+  .memory { border-radius: 20px; padding: 18px 20px; background: var(--input); border: 1px solid color-mix(in srgb, var(--c1, var(--lilac)) 40%, transparent); position: relative; overflow: hidden; min-height: 150px; }
+  .memory::before { content: ""; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c1, var(--lilac)) 35%, transparent), transparent 70%); }
+  .memory .m-date { font-family: var(--font-head); font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .memory .m-best { font-family: var(--font-head); font-style: italic; font-size: 16.5px; line-height: 1.5; margin: 12px 0; }
+  .memory .m-items { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .memory .m-here { position: absolute; top: 16px; right: 16px; z-index: 1; font-size: 11px; font-weight: 800; letter-spacing: .04em; padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, var(--c1, var(--lilac)) 22%, transparent); color: var(--text); }
+  @media (max-width: 520px) { .memory .m-here { position: static; display: inline-block; margin-top: 12px; } }
+  .memory.flash { animation: memFlash .6s ease; }
+  @keyframes memFlash { from { transform: scale(.97); box-shadow: 0 0 0 0 var(--c1); } 50% { box-shadow: 0 0 30px -4px var(--c1); } to { transform: none; } }
+  .emo-bars { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+  .ebar { display: grid; grid-template-columns: 110px 1fr 34px; align-items: center; gap: 10px; font-size: 13px; }
+  .ebar .track { height: 10px; border-radius: 10px; background: var(--dim); overflow: hidden; }
+  .ebar .track i { display: block; height: 100%; border-radius: 10px; background: var(--ec); box-shadow: 0 0 10px var(--ec); transition: width .8s; }
+  .ebar b { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .jar-summary { margin-top: 16px; font-size: 14px; line-height: 1.55; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--c1, var(--lilac)) 10%, transparent); }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <header>
+    <div class="hello">
+      <small id="dateLine"></small>
+      <h1 id="greet"></h1>
+      <p class="quote" id="quote" title="Yeni söz için tıkla"></p>
+    </div>
+    <div class="right-head">
+      <div class="head-actions">
+        <span class="save-info" id="saveInfo"></span>
+        <button class="icon-btn" id="themeBtn" title="Tema">🌙</button>
+      </div>
+      <div class="level" id="level"></div>
+    </div>
+  </header>
+
+  <div class="banner" id="banner"></div>
+
+  <div class="grid">
+    <aside class="col">
+      <div class="card ring-card">
+        <div class="ring">
+          <svg width="108" height="108" viewBox="0 0 112 112">
+            <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a59" /><stop offset="1" stop-color="#ffb547" /></linearGradient></defs>
+            <circle cx="56" cy="56" r="46" fill="none" stroke="var(--dim)" stroke-width="10" />
+            <circle id="ringArc" cx="56" cy="56" r="46" fill="none" stroke="url(#rg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289" style="transition: stroke-dashoffset .8s cubic-bezier(.3,1.2,.5,1)" />
+          </svg>
+          <div class="val" id="ringVal">0%</div>
+        </div>
+        <div class="ring-info"><h3 id="ringTitle">Bugün</h3><p id="ringText"></p></div>
+      </div>
+
+      <div class="card length-card">
+        <div class="lbl">⛓️ Dövdüğün zincirin uzunluğu</div>
+        <div class="big" id="lenBig"></div>
+        <div class="cmp" id="lenCmp"></div>
+        <div class="ruler"><i id="lenRuler"></i></div>
+        <div class="next" id="lenNext"></div>
+        <div class="stats">
+          <div class="stat"><div class="n" id="stBest">0</div><div class="l">🏆 En uzun seri</div></div>
+          <div class="stat"><div class="n" id="stShield">0</div><div class="l">🛡️ Kalkan</div></div>
+          <div class="stat"><div class="n" id="stPerfect">0</div><div class="l">💚 Kusursuz gün</div></div>
+          <div class="stat"><div class="n" id="stTasks">0</div><div class="l">✅ Biten görev</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cal-head"><button id="prevM">‹</button><span id="monthLbl"></span><button id="nextM">›</button></div>
+        <div class="cal" id="cal"></div>
+        <div class="legend">
+          <span><i style="border:2px solid var(--sage)"></i>Kusursuz</span>
+          <span><i style="background:var(--lilac);border-radius:50%;width:6px;height:6px"></i>Görev</span>
+          <span><i style="background:var(--amber);border-radius:50%;width:6px;height:6px"></i>Gün sonu</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="lbl">🔥 Son 18 hafta</div>
+        <div class="heat" id="heat"></div>
+        <div class="heat-legend">Az <i class="hm"></i><i class="hm" style="background:color-mix(in srgb,var(--coral) 35%,transparent)"></i><i class="hm" style="background:color-mix(in srgb,var(--coral) 65%,transparent)"></i><i class="hm" style="background:var(--coral)"></i><i class="hm" style="background:var(--amber)"></i> Çok</div>
+      </div>
+    </aside>
+
+    <main class="col">
+      <section class="card">
+        <h2>⛓️ Zincirlerim <span class="sel-pill" id="selPill"></span><button class="back-today" id="backToday">↩ Bugüne dön</button><span class="tag">Her gün bir halka. Zinciri kırma.</span></h2>
+        <p class="hint">Bir günü işaretlemek için o günün kutusuna ya da zincirdeki halkasına tıkla. Takvimden geçmiş bir gün seçersen düğmeler o gün için çalışır.</p>
+        <div class="chains" id="chains"></div>
+      </section>
+
+      <section class="card">
+        <h2><span id="tasksTitle">Bugünün ajandası</span> <span class="tag" id="tasksCount"></span></h2>
+        <div class="yesterday-note" id="yNote"></div>
+        <div class="focus"><label>🎯 Günün odağı</label><input id="focusInput" placeholder="Bugün tek bir şeyi başarsan, ne olurdu?" /></div>
+        <form class="row-form" id="taskForm">
+          <input type="text" id="taskText" placeholder="Yeni görev ekle…" autocomplete="off" />
+          <input type="time" id="taskTime" />
+          <select id="taskPrio"><option value="low">🌿 Rahat</option><option value="mid" selected>☀️ Normal</option><option value="high">🔥 Önemli</option></select>
+          <button class="btn" type="submit">Ekle</button>
+        </form>
+        <ul class="tasks" id="tasks"></ul>
+      </section>
+
+      <section class="card journal" id="journalCard">
+        <h2>🌙 Gün sonu defteri <span class="tag" id="journalTag"></span></h2>
+        <p class="j-sub" id="journalSub"></p>
+        <div class="reminder">
+          <span>🔔 Akşam hatırlatıcısı</span>
+          <label class="switch" title="Aç / kapat"><input type="checkbox" id="remOn" /><i></i></label>
+          <input type="time" id="remTime" />
+          <span class="rem-info" id="remInfo"></span>
+        </div>
+        <div id="journalBody">
+          <div class="j-block">
+            <div class="lbl">Bugün nasıl hissettin? <span style="text-transform:none;letter-spacing:0;font-weight:500">· birden fazla seçebilirsin, ilk seçtiğin günün ana duygusu olur</span></div>
+            <div class="emos" id="emos"></div>
+            <button class="golden-btn" id="goldenBtn"></button>
+          </div>
+          <div class="j-block">
+            <div class="lbl">Bugün yaptıklarım</div>
+            <div class="auto" id="autoDone"></div>
+            <form class="row-form" id="jForm">
+              <input type="text" id="jText" placeholder="Planda olmasa da yaptığın her şeyi yaz… (ör. 1 saat İngilizce çalıştım)" autocomplete="off" />
+              <button class="btn" type="submit">Kaydet</button>
+            </form>
+            <ul class="tasks" id="jList"></ul>
+          </div>
+          <div class="j-block j-grid">
+            <div><div class="lbl">✨ Bugünün en güzel anı</div><textarea data-jf="best" rows="3" placeholder="Seni gülümseten küçük bir şey…"></textarea></div>
+            <div><div class="lbl">🌱 Yarınki kendime not</div><textarea data-jf="tomorrow" rows="3" placeholder="Yarın bunu ajandanın başında göreceksin…"></textarea></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <section class="card jar-section" id="jarSection">
+    <div class="jar-wrap">
+      <div class="jar-nav"><button id="jarPrev">‹</button><span id="jarMonth"></span><button id="jarNext">›</button></div>
+      <div class="lid"></div><div class="neck"></div>
+      <div class="jar" id="jar"></div>
+    </div>
+    <div class="jar-info">
+      <h2>🫙 Anı Kavanozu</h2>
+      <p class="j-sub">Gün sonunda seçtiğin duygular, o günün rengini taşıyan bir anı küresine dönüşüp kavanoza düşer. <b>Bir küreye dokun:</b> o günün anısı açılır ve tüm ajandan o güne geçer.</p>
+      <div class="memory" id="memory"></div>
+      <div class="emo-bars" id="emoBars"></div>
+      <div class="jar-summary" id="jarSummary"></div>
+    </div>
+  </section>
+</div>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h3 id="mTitle">Yeni zincir başlat ⛓️</h3>
+    <div class="lbl">Alışkanlık</div>
+    <input id="hName" placeholder="Örn: 20 sayfa kitap oku" maxlength="40" />
+    <div class="lbl">Simge</div>
+    <div class="picker" id="emojiPick"></div>
+    <div class="lbl">Renk</div>
+    <div class="picker" id="colorPick"></div>
+    <div class="row">
+      <button class="btn danger" id="hDelete">Zinciri sil</button>
+      <button class="btn ghost" id="hCancel">Vazgeç</button>
+      <button class="btn" id="hSave">Başlat</button>
+    </div>
+  </div>
+</div>
+<div class="levelup" id="levelup"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= Yardımcılar ================= */
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2, "0");
+const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fromKey = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const todayKey = () => keyOf(new Date());
+const yKey = () => keyOf(addDays(new Date(), -1));
+const shift = (k, n) => keyOf(addDays(fromKey(k), n));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n, d = 2) => n.toLocaleString("tr-TR", { maximumFractionDigits: d });
+
+const MONTHS = ["ocak","şubat","mart","nisan","mayıs","haziran","temmuz","ağustos","eylül","ekim","kasım","aralık"];
+const MON_S = ["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
+const DAYS = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+const DAYS_S = ["Pz","Pt","Sa","Ça","Pe","Cu","Ct"];
+const COLORS = ["#ff7a59","#ffb547","#7fd1ae","#b69cff","#7cc4ff","#ff8fb1","#e8d27a","#6fd6d0"];
+const EMOJIS = ["📚","✍️","💻","🇬🇧","🇩🇪","🏃‍♀️","💧","🧘‍♀️","🎨","🎧","🥗","🌱","😴","🎹","📝","🧠"];
+const PRIO = { low: "var(--sage)", mid: "var(--amber)", high: "var(--coral)" };
+// Eski sürümdeki 1–5 ruh hali puanı, yüklenirken bu duygulara çevrilir.
+const MOOD_TO_EMO = { 1: "uzgun", 2: "yorgun", 3: "huzurlu", 4: "mutlu", 5: "heyecanli" };
+const EMOTIONS = [
+  { id: "mutlu",     name: "Mutlu",      e: "😊", c: "#ffd23f" },
+  { id: "huzurlu",   name: "Huzurlu",    e: "😌", c: "#7fd1ae" },
+  { id: "heyecanli", name: "Heyecanlı",  e: "🤩", c: "#ff9f43" },
+  { id: "sevgi",     name: "Sevgi dolu", e: "🥰", c: "#ff8fb1" },
+  { id: "gururlu",   name: "Gururlu",    e: "😎", c: "#b69cff" },
+  { id: "yorgun",    name: "Yorgun",     e: "😴", c: "#8e9aaf" },
+  { id: "kaygili",   name: "Kaygılı",    e: "😰", c: "#4fd1c5" },
+  { id: "uzgun",     name: "Üzgün",      e: "😢", c: "#5b8def" },
+  { id: "kizgin",    name: "Kızgın",     e: "😤", c: "#ff5a5f" },
+];
+const EMO = Object.fromEntries(EMOTIONS.map(x => [x.id, x]));
+const EMO_NOTES = {
+  mutlu: "Bu ışığı kavanoza koyduk ✨", huzurlu: "Huzur, en güzel halkalardan biri 🍃", heyecanli: "Bu enerjiyi yarına da taşı ⚡",
+  sevgi: "Sevgi dolu bir gün, değerli bir anı 💗", gururlu: "Kendinle gurur duymayı hak ediyorsun 🏅", yorgun: "Yorgunluk, emek verdiğinin işareti. Dinlen 🌙",
+  kaygili: "Kaygı da geçer. Nefes al, bugün de buradasın 🌊", uzgun: "Üzgün günler de anının bir parçası. Kendine nazik ol 💙", kizgin: "Öfken bir şey söylüyor; yazmak iyi gelir 🔥",
+};
+// Bir günün anı küresi renkleri: önce seçilen duygular, yoksa ruh hali
+function dayColors(k) {
+  const j = state.journal[k]; if (!j) return null;
+  const em = (j.emotions || []).filter(id => EMO[id]).map(id => EMO[id].c);
+  if (em.length) return em.slice(0, 3);
+  return hasJournal(k) ? ["#b69cff"] : null;
+}
+const LINK_CM = 5; // her halka 5 cm
+
+const QUOTES = [
+  ["Mükemmel olmak zorunda değilsin.", "Sadece zinciri kırma."],
+  ["Bugünkü küçük halka,", "yarının güçlü zinciridir."],
+  ["Motivasyon seni başlatır,", "alışkanlık devam ettirir."],
+  ["Bir gün ya da birinci gün.", "Seçim senin."],
+  ["Yavaş ilerlemek,", "hiç ilerlememekten iyidir."],
+  ["Disiplin, kendine verdiğin sözü", "tutmaktır."],
+  ["Demir ateşte,", "insan sabırda dövülür."],
+  ["Büyük işler,", "küçük günlerin toplamıdır."],
+  ["Yorulduğunda dinlen,", "ama vazgeçme."],
+  ["Zincirin her halkası,", "kendine olan inancın kanıtı."],
+  ["Bugün canın istemiyorsa,", "sadece 2 dakika yap. Halka yine halkadır."],
+  ["Geçmişi değiştiremezsin,", "ama bugünün halkasını takabilirsin."],
+];
+const MILESTONES = { 3: "3 gün! Isınma turu bitti 🌱", 7: "1 hafta! Zincir şekilleniyor ⛓️", 14: "2 hafta! Artık bir rutin 💪", 21: "21 gün! Alışkanlık doğdu 🦋", 30: "30 gün! Bir ay boyunca kırmadın 🏆", 50: "50 gün! Efsane modu 🔥", 75: "75 gün! Durdurulamazsın ⚡", 100: "100 GÜN! İnanılmazsın 👑" };
+const TITLES = ["Kıvılcım", "Çırak", "Çırak Demirci", "Kalfa", "Usta Kalfa", "Demirci", "Usta Demirci", "Zincir Ustası", "Ateşin Efendisi", "Örs Bilgesi", "Efsane"];
+const LENGTHS = [[0, "İlk halkan seni bekliyor 🔥"], [0.3, "bir cetvel kadar 📏"], [0.5, "bir kediden uzun 🐈"], [1, "bir metreyi aştı! 📐"], [1.8, "senin boyunu geçti 🧍‍♀️"], [2.5, "bir kapıdan uzun 🚪"], [5.5, "bir zürafa boyunda 🦒"], [12, "bir otobüs uzunluğunda 🚌"], [30, "bir mavi balina kadar 🐋"], [100, "bir futbol sahası! ⚽"]];
+
+/* ================= Durum & kayıt ================= */
+const STORE = "zincir-ajanda-v1";
+let state, fileMode = false, saveT = null;
+const DEFAULT_STATE = () => ({ theme: "dark", habits: [
+  { id: uid(), name: "Kitap oku", emoji: "📚", color: "#b69cff", days: {}, created: todayKey() },
+  { id: uid(), name: "Hareket et", emoji: "🏃‍♀️", color: "#ff7a59", days: {}, created: todayKey() },
+], tasks: [], focus: {}, journal: {} });
+// Dosyadan ya da tarayıcıdan okunan her değeri doğrular: eksik/bozuk alanlar varsayılana döner.
+const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
+const isKey = k => /^\d{4}-\d{2}-\d{2}$/.test(k);
+const str = (v, d = "") => typeof v === "string" ? v : d;
+const safeId = v => typeof v === "string" && /^[\w-]{1,40}$/.test(v) ? v : uid();
+const hhmm = v => typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : "";
+const plain = (v, d) => str(v, d).replace(/[<>"'&]/g, "") || d;
+const dayMap = v => isObj(v) ? Object.fromEntries(Object.entries(v).filter(([k, x]) => isKey(k) && x)) : {};
+function normalize(s) {
+  if (!isObj(s)) s = DEFAULT_STATE();
+  s.theme = s.theme === "light" ? "light" : "dark";
+  s.habits = (Array.isArray(s.habits) ? s.habits : []).filter(isObj).map(h => ({
+    ...h, id: safeId(h.id), name: str(h.name, "Zincir").slice(0, 60), emoji: plain(h.emoji, "⛓️").slice(0, 16),
+    color: /^#[0-9a-f]{3,8}$/i.test(h.color) ? h.color : "#b69cff",
+    days: dayMap(h.days), frozen: dayMap(h.frozen), awarded: isObj(h.awarded) ? h.awarded : {},
+    freezes: Number.isFinite(h.freezes) ? Math.max(0, Math.min(3, Math.floor(h.freezes))) : 0,
+  }));
+  s.tasks = (Array.isArray(s.tasks) ? s.tasks : []).filter(t => isObj(t) && isKey(t.date)).map(t => ({
+    ...t, id: safeId(t.id), text: str(t.text), time: hhmm(t.time), prio: PRIO[t.prio] ? t.prio : "mid", done: !!t.done,
+  }));
+  s.focus = isObj(s.focus) ? Object.fromEntries(Object.entries(s.focus).filter(([k, v]) => isKey(k) && typeof v === "string")) : {};
+  const journal = {};
+  for (const [k, j] of Object.entries(isObj(s.journal) ? s.journal : {})) {
+    if (!isKey(k) || !isObj(j)) continue;
+    let emotions = (Array.isArray(j.emotions) ? j.emotions : []).filter(id => EMO[id]);
+    if (j.mood && !emotions.length && MOOD_TO_EMO[j.mood]) emotions = [MOOD_TO_EMO[j.mood]]; // eski ruh hali puanı
+    const { mood, ...rest } = j;
+    journal[k] = { ...rest, emotions, golden: !!j.golden, best: str(j.best), tomorrow: str(j.tomorrow),
+      items: (Array.isArray(j.items) ? j.items : []).filter(isObj).map(x => ({ id: safeId(x.id), text: str(x.text), time: hhmm(x.time) })) };
+  }
+  s.journal = journal;
+  s.settings = isObj(s.settings) ? s.settings : {};
+  const r = isObj(s.settings.reminder) ? s.settings.reminder : {};
+  s.settings.reminder = { enabled: r.enabled !== false, time: /^([01]\d|2[0-3]):[0-5]\d$/.test(r.time) ? r.time : "21:00" };
+  return s;
+}
+// Tarayıcı deposu kapalıysa (gizli pencere vb.) uygulama yine çalışır, sadece kaydetmez.
+function lsGet() { try { return JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) { return null; } }
+function lsSet(v) { try { localStorage.setItem(STORE, JSON.stringify(v)); } catch (e) { /* depo kapalı */ } }
+async function loadState() {
+  // Masaüstü uygulaması yerel sunucudan açılır; başka bir adreste (ör. GitHub Pages) sadece tarayıcı deposu kullanılır.
+  if (!["127.0.0.1", "localhost"].includes(location.hostname)) return lsGet() || DEFAULT_STATE();
+  try {
+    const r = await fetch("/api/data", { cache: "no-store" });
+    if (r.ok) {
+      fileMode = true;
+      const d = await r.json();
+      if (d && Array.isArray(d.habits)) return d;
+      return lsGet() || DEFAULT_STATE();
+    }
+  } catch (e) { /* sunucu yok */ }
+  return lsGet() || DEFAULT_STATE();
+}
+function setSaveInfo(ok) {
+  const el = $("#saveInfo");
+  el.textContent = fileMode ? (ok ? "💾 Bilgisayarına kaydedildi" : "⚠️ Kaydedilemedi") : "🌐 Tarayıcıda saklanıyor";
+  el.classList.toggle("err", !ok);
+}
+function flush() {
+  saveT = null;
+  fetch("/api/data", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state), keepalive: true })
+    .then(r => { if (!r.ok) throw new Error(r.status); setSaveInfo(true); })
+    .catch(() => { setSaveInfo(false); toast("⚠️ Veri kaydedilemedi! Uygulamayı kapatıp yeniden aç."); });
+}
+const save = () => {
+  if (!fileMode) { lsSet(state); return; }
+  clearTimeout(saveT); saveT = setTimeout(flush, 250);
+};
+addEventListener("beforeunload", () => {
+  if (fileMode && saveT) { clearTimeout(saveT); navigator.sendBeacon("/api/data", new Blob([JSON.stringify(state)], { type: "application/json" })); }
+});
+
+let selDate = todayKey();
+let viewMonth = new Date(); viewMonth.setDate(1);
+let quoteIdx = Math.floor(Math.random() * QUOTES.length);
+let forged = null;        // az önce takılan halka (animasyon için)
+let bannerHidden = null;  // dün uyarısı kapatıldıysa o günün anahtarı
+
+/* ================= Zincir hesapları ================= */
+// Kalkanla korunan (donmuş) günler zinciri kırmaz ama seriye sayılmaz.
+function streakEndingAt(h, k) {
+  let n = 0, guard = 0;
+  while (guard++ < 4000) {
+    if (h.days[k]) n++; else if (!h.frozen[k]) break;
+    k = shift(k, -1);
+  }
+  return n;
+}
+function currentStreak(h) {
+  const t = todayKey();
+  return streakEndingAt(h, h.days[t] || h.frozen[t] ? t : shift(t, -1));
+}
+function bestStreak(h) {
+  const keys = [...new Set([...Object.keys(h.days), ...Object.keys(h.frozen)])].sort();
+  let best = 0, run = 0, prev = null;
+  for (const k of keys) {
+    if (!(prev && shift(prev, 1) === k)) run = 0;
+    if (h.days[k]) run++;
+    best = Math.max(best, run); prev = k;
+  }
+  return best;
+}
+const isPerfect = k => state.habits.length > 0 && state.habits.every(h => h.days[k]);
+const hasJournal = k => { const j = state.journal[k]; return !!j && !!((j.items && j.items.length) || (j.emotions && j.emotions.length) || j.golden || (j.best || "").trim() || (j.tomorrow || "").trim()); };
+const totalLinks = () => state.habits.reduce((a, h) => a + Object.keys(h.days).length, 0);
+
+/* Kalkan: dün (ve öncesi) boş kaldıysa, yeterli kalkan varsa zinciri otomatik korur. */
+function applyShields() {
+  const msgs = [];
+  for (const h of state.habits) {
+    if (!h.freezes) continue;
+    const gap = [];
+    let k = yKey();
+    while (!h.days[k] && !h.frozen[k] && gap.length <= h.freezes) { gap.push(k); k = shift(k, -1); }
+    if (!gap.length || gap.length > h.freezes) continue;
+    if (h.created && h.created > gap[gap.length - 1]) continue;
+    if (streakEndingAt(h, k) === 0) continue;
+    gap.forEach(g => h.frozen[g] = true);
+    h.freezes -= gap.length;
+    msgs.push(`${h.emoji} ${h.name}`);
+  }
+  if (msgs.length) {
+    save();
+    setTimeout(() => toast(`🛡️ Kalkan zincirini korudu: ${msgs.join(", ")}. Dün yaptıysan yine de halkayı takabilirsin, kalkanın geri gelir.`, 6000), 900);
+  }
+}
+
+/* ================= Seviye (XP) ================= */
+const xpFor = L => 60 * L * (L - 1);
+function computeXP() {
+  const links = totalLinks();
+  const tasks = state.tasks.filter(t => t.done).length;
+  const allDays = new Set(state.habits.flatMap(h => Object.keys(h.days)));
+  const perfect = [...allDays].filter(isPerfect).length;
+  const journals = Object.keys(state.journal).filter(hasJournal).length;
+  return links * 10 + tasks * 5 + journals * 15 + perfect * 20;
+}
+function levelInfo() {
+  const xp = computeXP(); let L = 1;
+  while (xp >= xpFor(L + 1)) L++;
+  return { xp, L, title: TITLES[Math.min(L - 1, TITLES.length - 1)], from: xpFor(L), to: xpFor(L + 1) };
+}
+const badgeSVG = (id, size = 54) => `<svg viewBox="0 0 54 54" width="${size}" height="${size}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#ffb547"/></linearGradient></defs>
+  <path d="M27 2 L49 14.5 L49 39.5 L27 52 L5 39.5 L5 14.5 Z" fill="url(#${id})"/><path d="M27 7 L44.5 17 L44.5 37 L27 47 L9.5 37 L9.5 17 Z" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/></svg>`;
+
+/* ================= Render: Başlık & Seviye ================= */
+function renderHeader() {
+  const now = new Date(), hr = now.getHours();
+  const g = hr < 6 ? "İyi geceler" : hr < 12 ? "Günaydın" : hr < 18 ? "İyi günler" : "İyi akşamlar";
+  $("#dateLine").textContent = `${DAYS[now.getDay()]}, ${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+  const t = todayKey();
+  const left = state.habits.filter(h => !h.days[t]).length;
+  const alive = state.habits.filter(h => currentStreak(h) > 0).length;
+  $("#greet").innerHTML = !state.habits.length ? `${g}, bugün <em>ilk zincirini</em> başlat.`
+    : left === 0 ? `${g}, bugün <em>tüm halkalar</em> takıldı. 🔥`
+    : alive ? `${g}, <em>${left} halka</em> bugün seni bekliyor.`
+    : `${g}, bugün <em>yeni bir zincir</em> başlasın.`;
+  const q = QUOTES[quoteIdx];
+  $("#quote").innerHTML = `“${q[0]} <b>${q[1]}</b>”`;
+}
+function renderLevel() {
+  const v = levelInfo();
+  const pct = Math.min(100, (v.xp - v.from) / (v.to - v.from) * 100);
+  $("#level").innerHTML = `<div class="badge">${badgeSVG("bg1")}<b>${v.L}</b></div>
+    <div><div class="lv-title">${v.title}</div>
+    <div class="lv-sub">${v.xp} XP · sonraki seviyeye ${v.to - v.xp} XP</div>
+    <div class="xpbar"><i style="width:${pct}%"></i></div></div>`;
+}
+
+/* ================= Render: Dün uyarısı ================= */
+function renderBanner() {
+  const y = yKey(), b = $("#banner");
+  const missing = state.habits.filter(h => !h.days[y] && !h.frozen[y] && !(h.created && h.created > y));
+  if (!missing.length || bannerHidden === y) { b.classList.remove("show"); return; }
+  b.innerHTML = `<div class="bt"><b>🌙 Dünü unutmuş olabilir misin?</b>Dün yaptıysan halkasını şimdi tak, zincirin kırılmasın.</div>
+    <div class="bbtns">${missing.map(h => `<button class="bbtn" style="--hc:${h.color}" data-h="${h.id}" data-k="${y}">${h.emoji} ${esc(h.name)} · dün ✓</button>`).join("")}</div>
+    <button class="bx" id="bannerX" title="Kapat">✕</button>`;
+  b.classList.add("show");
+}
+
+/* ================= Render: Sol sütun ================= */
+function renderRing() {
+  const t = todayKey();
+  const tasks = state.tasks.filter(x => x.date === t);
+  const total = tasks.length + state.habits.length;
+  const done = tasks.filter(x => x.done).length + state.habits.filter(h => h.days[t]).length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  $("#ringArc").style.strokeDashoffset = 289 - 289 * pct / 100;
+  $("#ringVal").textContent = pct + "%";
+  $("#ringTitle").textContent = pct === 100 ? "Kusursuz gün! 🎉" : "Bugünkü ilerleme";
+  $("#ringText").textContent = total === 0 ? "Bir görev ya da zincir ekleyerek başla."
+    : pct === 100 ? "Her şeyi tamamladın. Kendinle gurur duy."
+    : `${done}/${total} tamam. ${total - done} adım kaldı, sen yaparsın.`;
+}
+function renderLength() {
+  const links = totalLinks(), m = links * LINK_CM / 100;
+  $("#lenBig").innerHTML = m < 1 ? `${links * LINK_CM}<small> cm</small>` : `${fmt(m)}<small> m</small>`;
+  let i = 0; while (i + 1 < LENGTHS.length && m >= LENGTHS[i + 1][0]) i++;
+  $("#lenCmp").textContent = !links ? LENGTHS[0][1] : i === 0 ? `${links} halka — yolculuk başladı 🌱` : `${links} halka — ${LENGTHS[i][1]}`;
+  const next = LENGTHS[i + 1];
+  if (next) {
+    const from = LENGTHS[i][0];
+    $("#lenRuler").style.width = Math.max(3, (m - from) / (next[0] - from) * 100) + "%";
+    const need = Math.ceil((next[0] - m) * 100 / LINK_CM);
+    $("#lenNext").textContent = `Sıradaki hedef: ${next[1].replace(/^bir /, "")} · ${need} halka kaldı`;
+  } else { $("#lenRuler").style.width = "100%"; $("#lenNext").textContent = "Efsanevi bir zincir! 👑"; }
+  $("#stBest").textContent = Math.max(0, ...state.habits.map(bestStreak));
+  $("#stShield").textContent = state.habits.reduce((a, h) => a + h.freezes, 0);
+  const allKeys = new Set(state.habits.flatMap(h => Object.keys(h.days)));
+  $("#stPerfect").textContent = [...allKeys].filter(isPerfect).length;
+  $("#stTasks").textContent = state.tasks.filter(t => t.done).length;
+}
+function renderCal() {
+  const y = viewMonth.getFullYear(), m = viewMonth.getMonth();
+  $("#monthLbl").textContent = `${MONTHS[m]} ${y}`;
+  const first = new Date(y, m, 1), offset = (first.getDay() + 6) % 7;
+  let html = ["Pt","Sa","Ça","Pe","Cu","Ct","Pz"].map(d => `<div class="dow">${d}</div>`).join("");
+  const start = addDays(first, -offset), t = todayKey();
+  for (let i = 0; i < 42; i++) {
+    const d = addDays(start, i), k = keyOf(d);
+    if (i >= 35 && d.getMonth() !== m) break;
+    const n = Math.min(3, state.tasks.filter(x => x.date === k).length);
+    const cls = ["day", d.getMonth() !== m && "other", k === t && "today", k === selDate && "sel", isPerfect(k) && "perfect"].filter(Boolean).join(" ");
+    html += `<div class="${cls}" data-sel="${k}">${d.getDate()}<div class="dots">${"<i></i>".repeat(n)}${hasJournal(k) ? '<i class="j"></i>' : ""}</div></div>`;
+  }
+  $("#cal").innerHTML = html;
+}
+function renderHeat() {
+  const WEEKS = 18, today = new Date(), t = todayKey();
+  const monday = addDays(today, -((today.getDay() + 6) % 7));
+  const start = addDays(monday, -7 * (WEEKS - 1));
+  const n = state.habits.length;
+  let html = "";
+  for (let i = 0; i < WEEKS * 7; i++) {
+    const d = addDays(start, i), k = keyOf(d);
+    if (k > t) { html += `<i class="hm fut"></i>`; continue; }
+    const done = state.habits.filter(h => h.days[k]).length;
+    const r = n ? done / n : 0;
+    const bg = r === 0 ? "" : r === 1 ? "background:var(--amber)" : `background:color-mix(in srgb,var(--coral) ${Math.round(25 + r * 70)}%,transparent)`;
+    html += `<i class="hm ${k === t ? "t" : ""}" style="${bg}" data-sel="${k}" title="${d.getDate()} ${MONTHS[d.getMonth()]}: ${done}/${n} halka"></i>`;
+  }
+  $("#heat").innerHTML = html;
+}
+
+/* ================= Render: Zincirler ================= */
+const LINKS = 14;
+function chainSVG(h) {
+  const t = todayKey(), gap = 23, W = 8 + (LINKS - 1) * gap + 34;
+  const gid = `g-${h.id}`;
+  let s = "";
+  for (let i = 0; i < LINKS; i++) {
+    const k = shift(t, i - (LINKS - 1));
+    const on = !!h.days[k], ice = !on && !!h.frozen[k], isToday = k === t;
+    const face = i % 2 === 0; // sırayla önden ve yandan görünen halkalar: gerçek zincir görünümü
+    const cx = 8 + i * gap + 15;
+    const isForged = forged && forged.h === h.id && forged.k === k;
+    let shape;
+    if (face) {
+      const attrs = `x="${cx - 16}" y="14" width="32" height="22" rx="11"`;
+      shape = on ? `<rect ${attrs} fill="none" stroke="url(#${gid})" stroke-width="5.5"/><rect x="${cx - 13}" y="16.5" width="26" height="17" rx="8.5" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>`
+        : ice ? `<rect ${attrs} fill="none" stroke="var(--ice)" stroke-width="4.5"/><text x="${cx}" y="29" font-size="10" text-anchor="middle">🛡️</text>`
+        : `<rect class="ghost ${isToday ? "pulse" : ""}" ${attrs} fill="none" stroke="${isToday ? h.color : "var(--dim)"}" stroke-width="3" stroke-dasharray="${isToday ? "0" : "4 4"}"/>`;
+    } else {
+      const attrs = `x="${cx - 17}" y="21.5" width="34" height="7" rx="3.5"`;
+      shape = on ? `<rect ${attrs} fill="url(#${gid})"/><rect x="${cx - 13}" y="22.5" width="26" height="1.6" rx=".8" fill="rgba(255,255,255,.55)"/>`
+        : ice ? `<rect ${attrs} fill="var(--ice)" opacity=".8"/>`
+        : `<rect class="ghost ${isToday ? "pulse" : ""}" ${attrs} fill="none" stroke="${isToday ? h.color : "var(--dim)"}" stroke-width="2.5" stroke-dasharray="${isToday ? "0" : "3 3"}"/>`;
+    }
+    const mark = k === selDate ? `<circle class="selmark" cx="${cx}" cy="48" r="2.6"/>` : "";
+    s += `<rect class="hit" data-h="${h.id}" data-k="${k}" x="${cx - gap / 2}" y="0" width="${gap}" height="54" fill="transparent"><title>${fromKey(k).getDate()} ${MONTHS[fromKey(k).getMonth()]}${on ? " ✓" : ice ? " 🛡️" : " — tıkla"}</title></rect>
+      <g style="pointer-events:none" class="${isForged ? "forged" : ""}">${shape}</g>${mark}`;
+  }
+  return `<svg class="chain-svg" viewBox="0 0 ${W} 54" preserveAspectRatio="xMidYMid meet">
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color:color-mix(in srgb,#fff 55%,${h.color})"/><stop offset=".45" stop-color="${h.color}"/><stop offset="1" style="stop-color:color-mix(in srgb,#000 30%,${h.color})"/>
+    </linearGradient></defs>${s}</svg>`;
+}
+function weekHTML(h) {
+  const t = todayKey();
+  let html = "";
+  for (let i = 6; i >= 0; i--) {
+    const k = shift(t, -i), d = fromKey(k);
+    const cls = ["wd", h.days[k] && "on", !h.days[k] && h.frozen[k] && "ice", k === selDate && "sel", k === t && "td"].filter(Boolean).join(" ");
+    html += `<button class="${cls}" data-h="${h.id}" data-k="${k}" title="${d.getDate()} ${MONTHS[d.getMonth()]}"><span>${i === 0 ? "Bugün" : i === 1 ? "Dün" : DAYS_S[d.getDay()]}</span><b>${d.getDate()}</b></button>`;
+  }
+  return `<div class="week">${html}</div>`;
+}
+function dayLabel(k) {
+  const diff = Math.round((fromKey(k) - fromKey(todayKey())) / 864e5);
+  if (diff === 0) return "Bugün"; if (diff === -1) return "Dün"; if (diff === 1) return "Yarın";
+  const d = fromKey(k); return `${d.getDate()} ${MON_S[d.getMonth()]}`;
+}
+function habitMsg(h, st, doneSel) {
+  const t = todayKey();
+  if (selDate !== t) return doneSel ? `${dayLabel(selDate)} için halka takılı ✓` : `${dayLabel(selDate)} için halka eksik`;
+  if (doneSel && st >= 7) return "Harika gidiyorsun, bırakma! 🔥";
+  if (doneSel) return "Bugünün halkası dövüldü ✨";
+  if (st > 0) return `${st} günlük zinciri kırma!`;
+  return "Bugün ilk halkayı tak.";
+}
+function renderChains() {
+  const t = todayKey(), future = selDate > t;
+  $("#selPill").textContent = `Seçili gün: ${dayLabel(selDate)}`;
+  $("#selPill").classList.toggle("past", selDate !== t);
+  $("#backToday").style.display = selDate === t ? "none" : "";
+  let html = state.habits.map(h => {
+    const st = currentStreak(h), done = !!h.days[selDate];
+    const label = future ? "Henüz gelmedi" : done ? `✓ ${dayLabel(selDate)} tamam` : selDate === t ? "Halkayı tak" : `${dayLabel(selDate)} halkasını tak`;
+    return `<div class="habit ${done ? "done-sel" : ""}" style="--hc:${h.color}">
+      <div class="tools"><button data-edit="${h.id}" title="Düzenle">✎</button></div>
+      <div class="top">
+        <div class="emoji">${h.emoji}</div>
+        <div><div class="name">${esc(h.name)}</div><div class="sub"><span>🏆 ${bestStreak(h)}</span><span>⛓️ ${Object.keys(h.days).length}</span><span title="Kalkan: kaçırdığın bir günde zincirini korur. Her 7 günlük seride 1 tane kazanırsın.">🛡️ ${h.freezes}</span></div></div>
+        <div class="streak"><b>${st}</b><small>gün seri 🔥</small></div>
+      </div>
+      ${chainSVG(h)}
+      ${weekHTML(h)}
+      <div class="bottom">
+        <span class="msg">${habitMsg(h, st, done)}</span>
+        <button class="check-btn ${done ? "on" : ""}" data-h="${h.id}" data-k="${selDate}" ${future ? "disabled" : ""}>${label}</button>
+      </div>
+    </div>`;
+  }).join("");
+  html += `<button class="add-habit" id="addHabit">＋ Yeni zincir başlat</button>`;
+  $("#chains").innerHTML = html;
+  forged = null;
+}
+
+/* ================= Render: Görevler ================= */
+function renderTasks() {
+  const t = todayKey(), d = fromKey(selDate);
+  const diff = Math.round((d - fromKey(t)) / 864e5);
+  $("#tasksTitle").textContent = diff === 0 ? "Bugünün ajandası" : diff === 1 ? "Yarının ajandası" : diff === -1 ? "Dünün ajandası" : `${d.getDate()} ${MONTHS[d.getMonth()]} ${DAYS[d.getDay()]}`;
+  const list = state.tasks.filter(x => x.date === selDate).sort((a, b) => a.done - b.done || (a.time || "99").localeCompare(b.time || "99"));
+  const done = list.filter(x => x.done).length;
+  $("#tasksCount").textContent = list.length ? `${done}/${list.length} tamamlandı` : "";
+  if (document.activeElement !== $("#focusInput")) $("#focusInput").value = state.focus[selDate] || "";
+  $("#tasks").innerHTML = list.length ? list.map(x => `
+    <li class="task ${x.done ? "done" : ""}" style="--pc:${PRIO[x.prio]}">
+      <div class="cb" data-toggle="${x.id}">${x.done ? "✓" : ""}</div>
+      <span class="t">${esc(x.text)}</span>
+      ${x.time ? `<span class="time">🕒 ${x.time}</span>` : ""}
+      ${!x.done && selDate < t ? `<button class="mv" data-move="${x.id}" title="Bugüne taşı">↪ Bugüne taşı</button>` : ""}
+      ${!x.done && selDate === t ? `<button class="mv" data-move="${x.id}" title="Yarına ertele">→ Yarın</button>` : ""}
+      <button class="x" data-rm="${x.id}" title="Sil">✕</button>
+    </li>`).join("")
+    : `<div class="empty"><span>🌤️</span>Bu gün için plan yok. Küçük bir adımla başlamaya ne dersin?</div>`;
+  const prev = shift(selDate, -1);
+  const note = state.journal[prev] && (state.journal[prev].tomorrow || "").trim();
+  $("#yNote").classList.toggle("show", !!note);
+  $("#yNote").innerHTML = note ? `<b>📌 Dünkü kendinden not</b>${esc(note)}` : "";
+}
+
+/* ================= Render: Gün sonu defteri ================= */
+const jOf = k => {
+  const j = state.journal[k] || (state.journal[k] = { items: [], emotions: [], best: "", tomorrow: "" });
+  j.items = j.items || []; j.emotions = j.emotions || []; return j;
+};
+function renderJournal() {
+  const t = todayKey(), isFuture = selDate > t, isToday = selDate === t, d = fromKey(selDate);
+  $("#journalBody").style.display = isFuture ? "none" : "";
+  $("#journalTag").textContent = isToday ? "Günü güzel kapat" : `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  const evening = isToday && new Date().getHours() >= 18 && !hasJournal(t);
+  $("#journalCard").classList.toggle("evening", evening);
+  $("#journalSub").textContent = isFuture ? "Bu gün henüz gelmedi. O gün bitince burayı doldurursun 🌙"
+    : evening ? "Akşam oldu. Bugün neler yaptın? Küçük şeyler de sayılır 💜"
+    : "Planda olsun olmasın, yaptığın her şey bir adım. Buraya yaz, unutma.";
+  if (isFuture) return;
+  const j = state.journal[selDate] || { items: [], emotions: [], best: "", tomorrow: "" };
+  const em = j.emotions || [];
+  $("#emos").innerHTML = EMOTIONS.map(x => `<button class="emo ${em.includes(x.id) ? "on" : ""}" style="--ec:${x.c}" data-emo="${x.id}">
+    <i></i>${x.e} ${x.name}${em[0] === x.id ? ` <span class="core">· ana</span>` : ""}</button>`).join("");
+  $("#goldenBtn").classList.toggle("on", !!j.golden);
+  $("#goldenBtn").textContent = j.golden ? "🌟 Altın anı — bu gün kavanozda parlayacak" : "☆ Bu günü altın anı yap";
+  $("#autoDone").innerHTML = [
+    ...state.habits.filter(h => h.days[selDate]).map(h => `<span class="chip" style="--cc:${h.color}">${h.emoji} ${esc(h.name)}</span>`),
+    ...state.tasks.filter(x => x.date === selDate && x.done).map(x => `<span class="chip" style="--cc:var(--sage)">✓ ${esc(x.text)}</span>`),
+  ].join("");
+  $("#jList").innerHTML = (j.items || []).map(x => `
+    <li class="task jitem" style="--pc:var(--lilac)"><span class="star">✦</span><span class="t">${esc(x.text)}</span>
+      ${x.time ? `<span class="time">${x.time}</span>` : ""}<button class="x" data-jrm="${x.id}" title="Sil">✕</button></li>`).join("");
+  document.querySelectorAll("[data-jf]").forEach(el => { if (document.activeElement !== el) el.value = j[el.dataset.jf] || ""; });
+}
+
+function renderAll() {
+  document.documentElement.dataset.theme = state.theme;
+  $("#themeBtn").textContent = state.theme === "dark" ? "☀️" : "🌙";
+  renderHeader(); renderLevel(); renderBanner(); renderRing(); renderLength(); renderCal(); renderHeat();
+  renderChains(); renderTasks(); renderJournal(); renderReminder(); renderJar();
+}
+
+/* ================= Render: Anı Kavanozu ================= */
+let jarMonth = new Date(); jarMonth.setDate(1);
+let jarSel = null, jarSig = "", jarSeen = new Set();
+const hash = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+function monthDays() {
+  const y = jarMonth.getFullYear(), m = jarMonth.getMonth(), out = [];
+  for (let d = 1; d <= 31; d++) { const dt = new Date(y, m, d); if (dt.getMonth() !== m) break; const k = keyOf(dt); if (dayColors(k)) out.push(k); }
+  return out;
+}
+function orbBg(cols) {
+  if (cols.length === 1) return `radial-gradient(circle at 50% 60%, ${cols[0]}, color-mix(in srgb, #000 35%, ${cols[0]}))`;
+  const stops = cols.map((c, i) => `${c} ${Math.round(i / cols.length * 100)}% ${Math.round((i + 1) / cols.length * 100)}%`).join(", ");
+  return `radial-gradient(circle at 50% 60%, transparent 30%, rgba(0,0,0,.28)), conic-gradient(from ${hash(cols.join()) % 360}deg, ${stops}, ${cols[0]})`;
+}
+function renderJar() {
+  const days = monthDays();
+  $("#jarMonth").textContent = `${MONTHS[jarMonth.getMonth()]} ${jarMonth.getFullYear()}`;
+  if (jarSel && !days.includes(jarSel)) jarSel = null;
+  if (!jarSel && days.length) jarSel = days[days.length - 1];
+  const sig = days.map(k => k + dayColors(k).join() + (state.journal[k].golden ? "g" : "")).join("|") + "#" + jarSel + state.theme;
+  if (sig !== jarSig) {
+    jarSig = sig;
+    if (!days.length) {
+      $("#jar").innerHTML = `<div class="jar-empty">Kavanoz henüz boş.<br>Gün sonu defterinde duygularını seçtikçe her gün bir anı küresi buraya düşecek 🌙</div>`;
+    } else {
+      let fresh = 0;
+      $("#jar").innerHTML = days.map((k, i) => {
+        // altıgen istif: alttan yukarı, sıralar 6 ve 5 küre
+        let r = 0, idx = i; while (idx >= (r % 2 ? 5 : 6)) { idx -= r % 2 ? 5 : 6; r++; }
+        const jx = (hash(k) % 7) - 3, jy = (hash(k + "y") % 5) - 2;
+        const left = 22 + idx * 44 + (r % 2 ? 22 : 0) + jx, bottom = 12 + r * 38 + jy;
+        const cols = dayColors(k), gold = state.journal[k].golden;
+        const isNew = !jarSeen.has(k); if (isNew) fresh++;
+        const d = fromKey(k);
+        return `<button class="orb ${gold ? "gold" : ""} ${k === jarSel ? "sel" : ""} ${isNew ? "drop" : ""}" data-orb="${k}"
+          style="left:${left - (gold ? 3 : 0)}px;bottom:${bottom}px;--orb:${orbBg(cols)};--c1:${cols[0]};--gd:${(hash(k) % 30) / 10}s;--dd:${isNew ? (fresh - 1) * 0.07 : 0}s"
+          title="${d.getDate()} ${MONTHS[d.getMonth()]}"></button>`;
+      }).join("");
+      days.forEach(k => jarSeen.add(k));
+    }
+  }
+  renderMemory(days);
+}
+function renderMemory(days) {
+  const box = $("#memory");
+  if (!jarSel) {
+    box.style.removeProperty("--c1");
+    box.innerHTML = `<div class="m-date">Henüz anı yok</div><p class="m-items" style="margin-top:8px">Bu ay için bir gün sonu kaydı bulunmuyor. Bu akşam defterine birkaç duygu seç, ilk küren kavanoza düşsün.</p>`;
+  } else {
+    const j = state.journal[jarSel], d = fromKey(jarSel), cols = dayColors(jarSel);
+    box.style.setProperty("--c1", cols[0]);
+    const emos = (j.emotions || []).filter(id => EMO[id]).map(id => `<span class="chip" style="--cc:${EMO[id].c}">${EMO[id].e} ${EMO[id].name}</span>`).join("");
+    const links = state.habits.filter(h => h.days[jarSel]).map(h => h.emoji).join(" ");
+    const items = (j.items || []).slice(0, 4).map(x => "✦ " + esc(x.text)).join("<br>");
+    box.innerHTML = `<div class="m-date">${j.golden ? "🌟" : "🔮"} ${d.getDate()} ${MONTHS[d.getMonth()]}, ${DAYS[d.getDay()]}</div>
+      <div class="auto" style="margin-top:10px">${emos}</div>
+      ${(j.best || "").trim() ? `<p class="m-best">“${esc(j.best.trim())}”</p>` : ""}
+      <div class="m-items">${items}${links ? `${items ? "<br>" : ""}⛓️ O gün takılan halkalar: ${links}` : ""}</div>
+      ${jarSel === selDate ? `<span class="m-here">📍 Ajandada açık</span>` : ""}`;
+  }
+  // Ayın duygu dağılımı
+  const counts = {};
+  days.forEach(k => (state.journal[k].emotions || []).forEach(id => { if (EMO[id]) counts[id] = (counts[id] || 0) + 1; }));
+  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  const max = sorted.length ? sorted[0][1] : 1;
+  $("#emoBars").innerHTML = sorted.slice(0, 5).map(([id, n]) =>
+    `<div class="ebar" style="--ec:${EMO[id].c}"><span>${EMO[id].e} ${EMO[id].name}</span><div class="track"><i style="width:${n / max * 100}%"></i></div><b>${n}</b></div>`).join("");
+  const top = sorted[0] && EMO[sorted[0][0]];
+  const golds = days.filter(k => state.journal[k].golden).length;
+  $("#jarSection").style.setProperty("--jar-glow", top ? `color-mix(in srgb, ${top.c} 28%, transparent)` : "rgba(255,210,63,.14)");
+  $("#jarSummary").style.setProperty("--c1", top ? top.c : "var(--lilac)");
+  $("#jarSummary").innerHTML = !days.length ? "Her akşam bir küre: ay sonunda kavanozun, bu ayın renklerini gösterecek."
+    : `Bu ay kavanozunda <b>${days.length} anı</b> var${golds ? `, <b>${golds}</b> tanesi altın 🌟` : ""}.` + (top ? ` En çok hissettiğin duygu: <b>${top.e} ${top.name}</b>.` : "");
+}
+
+/* ================= Etkileşimler ================= */
+function withLevelCheck(fn) {
+  const before = levelInfo().L;
+  fn();
+  const after = levelInfo();
+  if (after.L > before) setTimeout(() => showLevelUp(after), 900);
+}
+function toggleHabitDay(id, k, srcEl) {
+  const h = state.habits.find(x => x.id === id);
+  if (!h || k > todayKey()) return;
+  const rect = srcEl && srcEl.getBoundingClientRect();
+  withLevelCheck(() => {
+    const before = currentStreak(h);
+    let added = false;
+    if (h.days[k]) delete h.days[k];
+    else {
+      h.days[k] = true; added = true; forged = { h: id, k };
+      if (h.frozen[k]) { delete h.frozen[k]; h.freezes = Math.min(3, h.freezes + 1); }
+    }
+    const after = currentStreak(h);
+    let earned = false;
+    if (added && after > before && after % 7 === 0 && !h.awarded[`${after}-${shift(todayKey(), -after)}`] && h.freezes < 3) {
+      h.awarded[`${after}-${shift(todayKey(), -after)}`] = true; h.freezes++; earned = true;
+    }
+    save(); renderAll();
+    if (!added) return;
+    const x = rect ? rect.left + rect.width / 2 : innerWidth / 2, y = rect ? rect.top + rect.height / 2 : innerHeight / 2;
+    sparks(x, y, h.color);
+    const ago = k === todayKey() ? "" : ` (${dayLabel(k).toLowerCase()})`;
+    if (after > before && MILESTONES[after]) { toast(`${h.emoji} ${MILESTONES[after]}${earned ? " · 🛡️ +1 kalkan kazandın!" : ""}`); confetti(150); }
+    else if (earned) { toast(`🛡️ 7 günlük seri! +1 kalkan kazandın. Bir gün kaçırırsan zincirini korur.`); confetti(90); }
+    else if (after > before) toast(`${h.emoji} Halka dövüldü${ago}! Seri: ${after} gün 🔥`);
+    else toast(`${h.emoji} Halka eklendi${ago}.`);
+    if (k === todayKey() && isPerfect(k)) setTimeout(() => { toast("💚 Bugün tüm zincirleri tamamladın! Kusursuz gün."); confetti(170); }, 1500);
+  });
+}
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-h][data-k],[data-edit],[data-toggle],[data-rm],[data-move],[data-jrm],[data-emo],[data-orb],[data-sel],#goldenBtn,#addHabit,#bannerX,#backToday,#quote");
+  if (!el) return;
+  const ds = el.dataset;
+  if (ds.h && ds.k) {
+    const target = el.classList.contains("hit") ? el : el;
+    toggleHabitDay(ds.h, ds.k, target);
+  }
+  else if (ds.edit) openModal(ds.edit);
+  else if (ds.toggle) {
+    withLevelCheck(() => {
+      const t = state.tasks.find(x => x.id === ds.toggle);
+      t.done = !t.done; save(); renderAll();
+      if (t.done) {
+        const r = el.getBoundingClientRect(); sparks(r.left + 11, r.top + 11, "#7fd1ae");
+        if (state.tasks.filter(x => x.date === t.date && !x.done).length === 0) { toast("🎉 Günün tüm görevleri bitti!"); confetti(120); }
+      }
+    });
+  }
+  else if (ds.rm) { state.tasks = state.tasks.filter(x => x.id !== ds.rm); save(); renderAll(); }
+  else if (ds.move) {
+    const t = state.tasks.find(x => x.id === ds.move), today = todayKey();
+    t.date = t.date < today ? today : shift(today, 1);
+    save(); renderAll(); toast(t.date === today ? "↪ Görev bugüne taşındı." : "→ Görev yarına ertelendi. Sorun değil, önemli olan devam etmek.");
+  }
+  else if (ds.jrm) { const j = jOf(selDate); j.items = j.items.filter(x => x.id !== ds.jrm); save(); renderAll(); }
+  else if (ds.emo) {
+    withLevelCheck(() => {
+      const j = jOf(selDate), had = j.emotions.includes(ds.emo), first = !dayColors(selDate);
+      j.emotions = had ? j.emotions.filter(x => x !== ds.emo) : [...j.emotions, ds.emo];
+      jarFocus(selDate); save(); renderAll();
+      if (!had) {
+        const r = el.getBoundingClientRect(); sparks(r.left + 18, r.top + r.height / 2, EMO[ds.emo].c);
+        toast(first ? `🔮 Bugünün anı küresi kavanoza düştü! ${EMO_NOTES[ds.emo]}` : `${EMO[ds.emo].e} ${EMO_NOTES[ds.emo]}`);
+      }
+    });
+  }
+  else if (el.id === "goldenBtn") {
+    const j = jOf(selDate); j.golden = !j.golden; jarFocus(selDate); save(); renderAll();
+    if (j.golden) { toast("🌟 Altın anı! Bu gün kavanozunda hep parlayacak."); confetti(70, "#ffd23f"); }
+  }
+  else if (ds.orb) {
+    const k = ds.orb, r = el.getBoundingClientRect(), d = fromKey(k);
+    jarSel = k; selDate = k; viewMonth = new Date(d.getFullYear(), d.getMonth(), 1);
+    renderAll();
+    sparks(r.left + r.width / 2, r.top + r.height / 2, getComputedStyle(el).getPropertyValue("--c1").trim() || "#b69cff");
+    const m = $("#memory"); m.classList.remove("flash"); void m.offsetWidth; m.classList.add("flash");
+    toast(k === todayKey() ? "🔮 Bugüne döndün." : `🔮 ${d.getDate()} ${MONTHS[d.getMonth()]} anısına geçtin. Ajanda, zincirler ve defter o günü gösteriyor.`, 3200);
+  }
+  else if (ds.sel) {
+    selDate = ds.sel;
+    if (dayColors(selDate)) jarFocus(selDate);
+    const d = fromKey(selDate);
+    viewMonth = new Date(d.getFullYear(), d.getMonth(), 1);
+    renderAll();
+  }
+  else if (el.id === "addHabit") openModal();
+  else if (el.id === "bannerX") { bannerHidden = yKey(); renderBanner(); }
+  else if (el.id === "backToday") { selDate = todayKey(); viewMonth = new Date(); viewMonth.setDate(1); if (dayColors(selDate)) jarFocus(selDate); renderAll(); }
+  else if (el.id === "quote") { quoteIdx = (quoteIdx + 1) % QUOTES.length; renderHeader(); }
+});
+
+$("#taskForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const text = $("#taskText").value.trim();
+  if (!text) return;
+  state.tasks.push({ id: uid(), date: selDate, text, time: $("#taskTime").value, prio: $("#taskPrio").value, done: false });
+  $("#taskText").value = ""; $("#taskTime").value = "";
+  save(); renderAll();
+});
+$("#jForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const text = $("#jText").value.trim();
+  if (!text) return;
+  withLevelCheck(() => {
+    const j = jOf(selDate), first = !hasJournal(selDate), now = new Date();
+    j.items.push({ id: uid(), text, time: selDate === todayKey() ? `${pad(now.getHours())}:${pad(now.getMinutes())}` : "" });
+    $("#jText").value = "";
+    save(); renderAll();
+    if (first) { toast("📝 Günün deftere işlendi. Kendinle gurur duy 🌙"); confetti(50, "#b69cff"); }
+  });
+});
+document.querySelectorAll("[data-jf]").forEach(el => el.addEventListener("input", () => { jOf(selDate)[el.dataset.jf] = el.value; save(); }));
+document.querySelectorAll("[data-jf]").forEach(el => el.addEventListener("change", () => renderAll()));
+/* ================= Akşam hatırlatıcısı ================= */
+function renderReminder() {
+  const r = state.settings.reminder;
+  $("#remOn").checked = r.enabled; $("#remTime").value = r.time;
+  $("#remOn").disabled = !fileMode; $("#remTime").disabled = !fileMode || !r.enabled;
+  $("#remInfo").textContent = !fileMode ? "Sadece masaüstü uygulamasında çalışır."
+    : r.enabled ? `Her akşam ${r.time}'de, eksik halka ya da boş defter varsa haber veririm.` : "Kapalı.";
+}
+async function applyReminder() {
+  const r = state.settings.reminder;
+  r.enabled = $("#remOn").checked; r.time = $("#remTime").value || "21:00";
+  save(); renderReminder();
+  if (!fileMode) { toast("🔔 Akşam hatırlatıcısı sadece Windows masaüstü uygulamasında çalışır.", 4000); return; }
+  try {
+    const res = await fetch("/api/reminder", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(r) });
+    if (!res.ok) throw new Error(res.status);
+    toast(r.enabled ? `🔔 Hatırlatıcı her akşam ${r.time}'de.` : "🔕 Akşam hatırlatıcısı kapatıldı.");
+  } catch (e) {
+    toast("⚠️ Hatırlatıcı ayarlanamadı. Uygulamayı kapatıp yeniden açıp tekrar dene.", 4500);
+  }
+}
+$("#remOn").addEventListener("change", applyReminder);
+$("#remTime").addEventListener("change", applyReminder);
+
+$("#focusInput").addEventListener("input", e => { state.focus[selDate] = e.target.value; save(); });
+function jarFocus(k) { const d = fromKey(k); jarMonth = new Date(d.getFullYear(), d.getMonth(), 1); jarSel = k; }
+$("#jarPrev").onclick = () => { jarMonth.setMonth(jarMonth.getMonth() - 1); jarSel = null; renderJar(); };
+$("#jarNext").onclick = () => { jarMonth.setMonth(jarMonth.getMonth() + 1); jarSel = null; renderJar(); };
+$("#prevM").onclick = () => { viewMonth.setMonth(viewMonth.getMonth() - 1); renderCal(); };
+$("#nextM").onclick = () => { viewMonth.setMonth(viewMonth.getMonth() + 1); renderCal(); };
+$("#themeBtn").onclick = () => { state.theme = state.theme === "dark" ? "light" : "dark"; save(); renderAll(); };
+
+/* ================= Modal (yeni / düzenle) ================= */
+let pick = {}, editing = null;
+function openModal(id) {
+  editing = id ? state.habits.find(h => h.id === id) : null;
+  pick = editing ? { emoji: editing.emoji, color: editing.color } : { emoji: EMOJIS[0], color: COLORS[Math.floor(Math.random() * COLORS.length)] };
+  $("#hName").value = editing ? editing.name : "";
+  $("#mTitle").textContent = editing ? "Zinciri düzenle ✎" : "Yeni zincir başlat ⛓️";
+  $("#hSave").textContent = editing ? "Kaydet" : "Başlat";
+  $("#hDelete").style.display = editing ? "" : "none";
+  drawPickers();
+  $("#modal").classList.add("open");
+  setTimeout(() => $("#hName").focus(), 50);
+}
+function drawPickers() {
+  $("#emojiPick").innerHTML = EMOJIS.map(e => `<button class="${e === pick.emoji ? "on" : ""}" data-e="${e}">${e}</button>`).join("");
+  $("#colorPick").innerHTML = COLORS.map(c => `<button class="${c === pick.color ? "on" : ""}" data-c="${c}" style="background:${c}"></button>`).join("");
+}
+$("#emojiPick").onclick = e => { const b = e.target.closest("button"); if (b) { pick.emoji = b.dataset.e; drawPickers(); } };
+$("#colorPick").onclick = e => { const b = e.target.closest("button"); if (b) { pick.color = b.dataset.c; drawPickers(); } };
+const closeModal = () => $("#modal").classList.remove("open");
+$("#hCancel").onclick = closeModal;
+$("#modal").onclick = e => { if (e.target.id === "modal") closeModal(); };
+$("#hDelete").onclick = () => {
+  if (editing && confirm(`"${editing.name}" zincirini ve tüm halkalarını silmek istediğine emin misin? Bu geri alınamaz.`)) {
+    state.habits = state.habits.filter(h => h !== editing); save(); closeModal(); renderAll();
+  }
+};
+function saveHabit() {
+  const name = $("#hName").value.trim();
+  if (!name) { $("#hName").focus(); return; }
+  if (editing) { Object.assign(editing, { name, emoji: pick.emoji, color: pick.color }); toast("✎ Zincir güncellendi."); }
+  else {
+    state.habits.push({ id: uid(), name, emoji: pick.emoji, color: pick.color, days: {}, frozen: {}, awarded: {}, freezes: 0, created: todayKey() });
+    toast(`${pick.emoji} Yeni zincir başladı. İlk halka bugün!`);
+  }
+  save(); closeModal(); renderAll();
+}
+$("#hSave").onclick = saveHabit;
+$("#hName").addEventListener("keydown", e => { if (e.key === "Enter") saveHabit(); if (e.key === "Escape") closeModal(); });
+
+/* ================= Seviye atlama ================= */
+function showLevelUp(v) {
+  const el = $("#levelup");
+  el.innerHTML = `<div class="box"><div class="b2">${badgeSVG("bg2", 110)}<b>${v.L}</b></div>
+    <h3>Seviye atladın! 🎉</h3><p>Artık bir <b>${v.title}</b>sin. Ateş sende, örs sende.</p>
+    <button class="btn" id="luOk">Devam et</button></div>`;
+  el.classList.add("show"); confetti(220);
+  $("#luOk").onclick = () => el.classList.remove("show");
+}
+$("#levelup").onclick = e => { if (e.target.id === "levelup") e.currentTarget.classList.remove("show"); };
+
+/* ================= Toast, kıvılcım & konfeti ================= */
+let toastT;
+function toast(msg, ms = 2800) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms);
+}
+const cv = $("#confetti"), cx = cv.getContext("2d");
+let parts = [], running = false;
+function startAnim() { cv.width = innerWidth; cv.height = innerHeight; if (!running) { running = true; requestAnimationFrame(tick); } }
+function confetti(n = 80, color) {
+  for (let i = 0; i < n; i++) parts.push({ x: innerWidth / 2 + (Math.random() - .5) * 220, y: innerHeight * .55, vx: (Math.random() - .5) * 14, vy: -Math.random() * 15 - 5, g: .35,
+    s: Math.random() * 7 + 4, r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: color || COLORS[Math.floor(Math.random() * COLORS.length)], life: 130, kind: "paper" });
+  startAnim();
+}
+function sparks(x, y, color) { // örs kıvılcımları
+  for (let i = 0; i < 34; i++) {
+    const a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.4, v = Math.random() * 7 + 3;
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: .28, s: Math.random() * 2 + 1.2, life: 40 + Math.random() * 25,
+      c: Math.random() < .5 ? color : (Math.random() < .5 ? "#ffd27a" : "#fff3d6"), kind: "spark" });
+  }
+  startAnim();
+}
+function tick() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts = parts.filter(p => p.life-- > 0 && p.y < cv.height + 20);
+  for (const p of parts) {
+    p.vy += p.g; p.vx *= .985; p.x += p.vx; p.y += p.vy;
+    cx.globalAlpha = Math.min(1, p.life / 30);
+    if (p.kind === "spark") {
+      cx.strokeStyle = p.c; cx.lineWidth = p.s; cx.lineCap = "round";
+      cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x - p.vx * 2, p.y - p.vy * 2); cx.stroke();
+    } else {
+      p.r += p.vr; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore();
+    }
+  }
+  cx.globalAlpha = 1;
+  if (parts.length) requestAnimationFrame(tick); else { running = false; cx.clearRect(0, 0, cv.width, cv.height); }
+}
+
+/* ================= Başlat ================= */
+let lastDay = todayKey();
+setInterval(() => {
+  if (todayKey() !== lastDay) { if (selDate === lastDay) selDate = todayKey(); lastDay = todayKey(); applyShields(); renderAll(); }
+}, 60000);
+
+loadState().then(s => {
+  state = normalize(s);
+  applyShields();
+  if (fileMode) {
+    save();
+    setInterval(() => fetch("/api/ping", { method: "POST" }).catch(() => {}), 10000);
+    // Windows'taki hatırlatma görevini ayarla eşitle (ilk kurulumda kurar, klasör taşındıysa yolu düzeltir)
+    fetch("/api/reminder", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state.settings.reminder) }).catch(() => {});
+  }
+  setSaveInfo(true);
+  renderAll();
+});
+</script>
+</body>
+</html>
